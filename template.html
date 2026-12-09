@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tableau de bord Recettes / Dépenses</title>
+<script src="vendor/chart.umd.js"></script>
+<script src="charts.js"></script>
+<style>
+:root{--bl:#2563eb;--bl2:#1e3a8a;--tx:#1f2937;--mu:#6b7280;--ok:#16a34a;--wa:#f59e0b;--ko:#dc2626;--ne:#64748b}
+html{background:#12338a;min-height:100%}
+*{box-sizing:border-box;margin:0}
+body{font-family:"Segoe UI",Arial,sans-serif;color:var(--tx);display:flex;min-height:100vh;background:linear-gradient(135deg,#0a1a44,#12338a 55%,#1d4ed8);background-attachment:fixed}
+nav{width:68px;background:rgba(6,14,40,.55);backdrop-filter:blur(8px);display:flex;flex-direction:column;align-items:center;padding:14px 0;gap:10px;position:sticky;top:0;height:100vh;flex-shrink:0;border-right:1px solid rgba(255,255,255,.12)}
+nav .sp{flex:1}nav .logo{font-weight:800;color:#7dd3fc;font-size:15px;margin-bottom:10px}
+nav button{width:46px;height:46px;border:0;border-radius:14px;background:transparent;color:#cfe0ff;cursor:pointer;display:grid;place-items:center;transition:.25s}
+nav button:hover{background:rgba(255,255,255,.15);transform:translateY(-2px)}
+nav button.on{background:#fff;color:var(--bl);box-shadow:0 6px 18px rgba(56,189,248,.45)}
+nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+main{flex:1;padding:22px 28px;min-width:0}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;margin-bottom:20px;color:#fff}
+h1{font-size:24px}header p{color:#bcd0ff;font-size:13px;margin-top:2px}
+.f{display:flex;gap:10px;flex-wrap:wrap}
+.f label{font-size:11px;color:#bcd0ff;display:flex;flex-direction:column;gap:3px;text-transform:uppercase;letter-spacing:.04em}
+select{padding:8px 12px;border:1px solid rgba(255,255,255,.25);border-radius:10px;background:#fff;font-size:14px;color:var(--tx);min-width:150px;cursor:pointer}
+select:focus{outline:2px solid #38bdf8}
+.pg{display:none}.pg.on{display:block}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:16px}
+.k{background:linear-gradient(135deg,var(--a),var(--b));color:#fff;border-radius:20px;padding:18px;min-height:150px;box-shadow:0 10px 24px -8px rgba(0,0,0,.55);animation:up .6s both;transition:.25s;position:relative;overflow:hidden}
+.k:hover{transform:translateY(-4px) scale(1.02)}
+.k:after{content:'';position:absolute;right:-30px;bottom:-40px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.18)}
+.k h3{font-size:13px;font-weight:700;opacity:.95}.k .v{font-size:30px;font-weight:800;margin:6px 0 2px}.k .v small{font-size:15px;font-weight:600;opacity:.85}
+.k .tr{font-size:12px;font-weight:700;background:rgba(0,0,0,.18);display:inline-block;border-radius:20px;padding:2px 10px;margin-bottom:4px}
+.k .g{font-size:12px;opacity:.95}.k .b{display:inline-block;background:rgba(255,255,255,.25);border-radius:20px;padding:2px 10px;font-size:11px;font-weight:700;margin-top:6px}
+.k .d{font-size:11px;opacity:.9;margin-top:6px;line-height:1.35;position:relative;z-index:1}
+.ch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.c{background:#fff;border-radius:20px;padding:16px;box-shadow:0 10px 24px -10px rgba(0,0,0,.6);animation:up .7s both;border-top:6px solid var(--a)}
+.c h2{font-size:14px;margin-bottom:10px;color:var(--bl2)}.c>div{height:260px;position:relative}.c>.tw{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px}th{text-align:left;color:var(--mu);font-weight:600;padding:4px 6px;position:sticky;top:0;background:#fff}td{padding:6px;border-top:1px solid #eef2ff}
+td:nth-child(n+2):nth-child(-n+4),th:nth-child(n+2):nth-child(-n+4){text-align:right}
+.pb{background:#e8eefc;border-radius:6px;height:10px;overflow:hidden}.pb i{display:block;height:10px;border-radius:6px;width:0;animation:fill 1.3s .3s forwards}
+@keyframes fill{to{width:var(--w)}}
+@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+#pg-kc .kp{grid-template-columns:repeat(5,1fr);grid-auto-rows:calc((100vh - 140px)/2);gap:16px;margin:0}
+#pg-kc .k{min-height:0;display:flex;flex-direction:column;justify-content:center;padding:22px}
+#pg-kc .k h3{font-size:clamp(13px,1.2vw,18px)}#pg-kc .k .v{font-size:clamp(30px,3.5vw,54px);white-space:nowrap}#pg-kc .k .v small{font-size:clamp(11px,1vw,16px)}
+#pg-kc .k .g,#pg-kc .k .d,#pg-kc .k .tr{font-size:clamp(11px,.95vw,14px)}
+@media(max-width:1100px){#pg-kc .kp{grid-template-columns:repeat(2,1fr);grid-auto-rows:minmax(190px,auto)}}
+@media(max-width:900px){.ch{grid-template-columns:1fr}}
+@media print{nav,.f{display:none}body{background:#fff}}
+</style></head><body>
+<nav id="nav"><div class="logo">MAD</div></nav>
+<main>
+<header><div><h1 id="ti"></h1><p>Recettes, dépenses, trésorerie et écarts budgétaires – exercice 2026 (MAD)</p></div>
+<div class="f"><label>Période<select id="fm"></select></label><label>Site<select id="fz"></select></label><label>Charges<select id="fg"></select></label></div></header>
+<div id="pages"></div>
+</main>
+<script>
+const D=/*DATA*/null;
+const PAL=[['#0ea5e9','#38bdf8'],['#f97316','#fb923c'],['#10b981','#34d399'],['#8b5cf6','#a78bfa'],['#14b8a6','#2dd4bf'],['#ec4899','#f472b6'],['#eab308','#f59e0b'],['#6366f1','#818cf8'],['#ef4444','#f87171'],['#84cc16','#65a30d']];
+const DP=['#38bdf8','#fb923c','#22c55e','#a78bfa','#f43f5e','#facc15','#14b8a6','#6366f1'];
+const MN=['Janv','Févr','Mars','Avr','Mai','Juin','Juil','Août','Sept','Oct','Nov','Déc'],mL=m=>MN[+m.slice(5)-1];
+const S=(r,k)=>r.reduce((a,x)=>a+x[k],0),P=(a,b)=>b?100*a/b:0,Q=(a,b)=>b?a/b:0;
+const $=id=>document.getElementById(id);
+const DEP=r=>S(r,fg.value==='Fixe'?'Charges_fixes':fg.value==='Variable'?'Charges_variables':'Depenses_reelles');
+const BUD=r=>S(r,fg.value==='Fixe'?'Budget_fixes':fg.value==='Variable'?'Budget_variables':'Budget_depenses');
+const last=r=>{const m=r.reduce((a,x)=>x.Mois>a?x.Mois:a,'');return r.filter(x=>x.Mois===m)};
+const M='M MAD';
+const K={
+rec:{t:'Recettes totales',s:'flux',u:' '+M,n:2,hi:1,g:r=>S(r,'Objectif_recettes')/1e6,gl:'Objectif',f:r=>S(r,'Recettes_facturees')/1e6,d:r=>{const n=S(r,'Recettes_N1');const v=P(S(r,'Recettes_facturees'),n)-100;return`N-1 : ${fmt(n/1e6,2)} ${M} (${v>=0?'+':''}${fmt(v,1)} %)`}},
+dep:{t:'Dépenses totales',s:'flux',u:' '+M,n:2,hi:0,g:r=>BUD(r)/1e6,gl:'Budget',f:r=>DEP(r)/1e6,d:'Charges fixes + variables'},
+solde:{t:'Solde net (résultat)',s:'flux',u:' '+M,n:2,g:null,f:r=>(S(r,'Recettes_facturees')-DEP(r))/1e6,d:'Recettes − dépenses'},
+marge:{t:'Marge nette',s:'flux',u:'%',n:1,hi:1,g:10,f:r=>P(S(r,'Recettes_facturees')-DEP(r),S(r,'Recettes_facturees')),d:'Résultat net / recettes × 100'},
+treso:{t:'Trésorerie nette disponible',s:'flux',u:' '+M,n:2,g:null,f:r=>S(last(r),'Banque_fin')/1e6+S(last(r),'Caisse_fin')/1e6,d:'Banque + caisse en fin de période'},
+ecart:{t:'Écart budgétaire (dépenses)',s:'flux',u:'%',n:1,hi:0,g:3,f:r=>BUD(r)?(DEP(r)/BUD(r)-1)*100:0,d:'Réel vs budget prévisionnel'},
+dso:{t:'DSO – délai d’encaissement clients',s:'flux',u:' j',n:0,hi:0,g:40,f:r=>Q(S(r,'Creances_fin'),S(r,'Recettes_facturees'))*30,d:'Créances clients / CA × 30'},
+dpo:{t:'DPO – délai de règlement fournisseurs',s:'flux',u:' j',n:0,hi:1,g:35,f:r=>Q(S(r,'Dettes_fin'),S(r,'Achats'))*30,d:'Dettes fournisseurs / achats × 30'},
+fixes:{t:'Part des charges fixes',s:'flux',u:'%',n:1,g:null,f:r=>P(S(r,'Charges_fixes'),S(r,'Depenses_reelles')),d:'Salaires, loyers, abonnements'},
+enc:{t:'Taux d’encaissement',s:'flux',u:'%',n:1,hi:1,g:95,f:r=>P(S(r,'Recettes_encaissees'),S(r,'Recettes_facturees')),d:'Encaissé / facturé'},
+cfix:{t:'Charges fixes',s:'flux',f:r=>S(r,'Charges_fixes')/1e6},cvar:{t:'Charges variables',s:'flux',f:r=>S(r,'Charges_variables')/1e6},
+enca:{t:'Recettes encaissées',s:'flux',f:r=>S(r,'Recettes_encaissees')/1e6},n1:{t:'Recettes N-1',s:'flux',f:r=>S(r,'Recettes_N1')/1e6},
+cre:{t:'Créances clients',s:'flux',f:r=>S(r,'Creances_fin')/1e6},det:{t:'Dettes fournisseurs',s:'flux',f:r=>S(r,'Dettes_fin')/1e6},
+rsrc:{t:'Recettes par source',s:'rsrc',f:r=>S(r,'Facture_MAD')/1e6},dpo_:{t:'Dépenses par poste',s:'dpo',f:r=>S(r,'Reel_MAD')/1e6}};
+const G=(k,r)=>typeof K[k].g==='function'?K[k].g(r):K[k].g;
+const PG={
+kc:{t:'Cartes KPI',i:'<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/>',k:['rec','dep','solde','marge','treso','ecart','dso','dpo','fixes','enc'],c:[]},
+db:{t:'Tableau de bord Recettes / Dépenses',i:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',k:['rec','dep','solde','marge','treso'],c:[
+ {t:'Recettes vs dépenses et solde net (M MAD)',by:'Mois',s:[['rec','bar','#38bdf8','Recettes'],['dep','bar','#fb923c','Dépenses'],['solde','line','#22c55e','Solde net']]},
+ {t:'Évolution de la trésorerie nette (M MAD)',by:'Mois',s:[['treso','area','#06b6d4','Trésorerie nette']]},
+ {t:'Répartition des dépenses par poste',by:'Poste',kind:'doughnut',s:[['dpo_']]},{t:'Réel vs budget par poste (k MAD)',table:1}]},
+rc:{t:'Recettes',i:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',k:['rec','enc','dso'],c:[
+ {t:'Recettes vs objectif et N-1 (M MAD)',by:'Mois',s:[['rec','bar','#38bdf8','Recettes'],['rec','goal',0,'Objectif'],['n1','line','#a78bfa','N-1']]},
+ {t:'Facturé vs encaissé (M MAD)',by:'Mois',s:[['rec','bar','#38bdf8','Facturé'],['enca','bar','#22c55e','Encaissé']]},
+ {t:'Recettes par source',by:'Source',kind:'doughnut',s:[['rsrc']]},{t:'Recettes par site (M MAD)',by:'Site',s:[['rec','bar','#6366f1','Recettes']]}]},
+dp:{t:'Dépenses & budget',i:'<path d="M3 7l6 6 4-4 8 8M15 17h6v-6"/>',k:['dep','ecart','fixes','dpo'],c:[
+ {t:'Dépenses vs budget (M MAD)',by:'Mois',s:[['dep','bar','#fb923c','Dépenses'],['dep','goal',0,'Budget']]},
+ {t:'Charges fixes et variables (M MAD)',by:'Mois',stack:1,s:[['cfix','bar','#6366f1','Fixes'],['cvar','bar','#f43f5e','Variables']]},
+ {t:'Dépenses par poste',by:'Poste',kind:'doughnut',s:[['dpo_']]},{t:'Réel vs budget par poste (k MAD)',table:1}]},
+tr:{t:'Trésorerie & délais de paiement',i:'<path d="M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18"/>',k:['treso','dso','dpo','enc'],c:[
+ {t:'Trésorerie nette (M MAD)',by:'Mois',s:[['treso','area','#06b6d4','Trésorerie nette']]},
+ {t:'DSO et DPO (jours)',by:'Mois',s:[['dso','line','#f97316','DSO'],['dso','goal',0,'Objectif DSO'],['dpo','line','#22c55e','DPO']]},
+ {t:'Créances clients vs dettes fournisseurs (M MAD)',by:'Mois',s:[['cre','bar','#38bdf8','Créances'],['det','bar','#fb923c','Dettes']]},{t:'Trésorerie nette par site (M MAD)',by:'Site',s:[['treso','bar','#14b8a6','Trésorerie']]}]}};
+const ic=p=>`<svg viewBox="0 0 24 24">${p}</svg>`,col=k=>PAL[Object.keys(K).indexOf(k)%10];
+let cur='kc',charts=[];
+Object.entries(PG).forEach(([id,p])=>{nav.insertAdjacentHTML('beforeend',`<button data-p="${id}" title="${p.t}">${ic(p.i)}</button>`);
+ pages.insertAdjacentHTML('beforeend',`<section class="pg" id="pg-${id}"><div class="kp"></div><div class="ch"></div></section>`)});
+nav.insertAdjacentHTML('beforeend','<div class="sp"></div>'+[['reset','Réinitialiser les filtres','<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/>'],['play','Rejouer les animations','<path d="M6 4l14 8-14 8z"/>'],['print','Imprimer / PDF','<path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M6 14h12v7H6z"/>']].map(a=>`<button data-a="${a[0]}" title="${a[1]}">${ic(a[2])}</button>`).join(''));
+nav.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.p){cur=b.dataset.p;render()}else if(b.dataset.a==='reset'){fm.value=fz.value=fg.value='';render()}else if(b.dataset.a==='play')render();else if(b.dataset.a==='print')print()};
+const mois=[...new Set(D.flux.map(x=>x.Mois))].sort();
+fm.innerHTML='<option value="">Toute l’année</option>'+['T1','T2','T3','T4'].filter(t=>D.flux.some(x=>x.Trimestre===t)).map(t=>`<option value="${t}">${t} 2026</option>`).join('')+mois.map(m=>`<option value="${m}">${mL(m)} 2026</option>`).join('');
+fz.innerHTML='<option value="">Tous les sites</option>'+[...new Set(D.flux.map(x=>x.Site))].sort().map(s=>`<option>${s}</option>`).join('');
+fg.innerHTML='<option value="">Toutes les charges</option><option value="Fixe">Charges fixes</option><option value="Variable">Charges variables</option>';
+[fm,fz,fg].forEach(s=>s.onchange=render);
+const pf=x=>!fm.value||(fm.value[0]==='T'?x.Trimestre===fm.value:x.Mois===fm.value);
+const sel=(s,noP)=>D[s].filter(x=>(noP||pf(x))&&(!fz.value||x.Site===fz.value)&&(s!=='dpo'||!fg.value||x.Nature===fg.value));
+const grp=(r,by)=>r.reduce((o,x)=>((o[x[by]]??=[]).push(x),o),{});
+const fmt=(v,n)=>v.toLocaleString('fr-FR',{minimumFractionDigits:n,maximumFractionDigits:n});
+function count(el,to,n){const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/1200),e=1-Math.pow(1-p,3);el.textContent=fmt(to*e,n);if(p<1)requestAnimationFrame(f)})(t0)}
+function status(k,v,r){const q=K[k],g=G(k,r);if(g==null)return'var(--ne)';return q.hi?(v>=g?'var(--ok)':v>=g*.95?'var(--wa)':'var(--ko)'):(v<=g?'var(--ok)':v<=g*1.05?'var(--wa)':'var(--ko)')}
+function trend(k){const q=K[k],cr=sel('flux'),m=cr.reduce((a,x)=>x.Mois>a?x.Mois:a,''),i=mois.indexOf(m);if(i<1)return'';
+ const b0=sel('flux',1),a=q.f(b0.filter(x=>x.Mois===m)),b=q.f(b0.filter(x=>x.Mois===mois[i-1])),pt=q.u==='%'||q.u===' j',d=pt?a-b:(b?(a-b)/Math.abs(b)*100:0);
+ return`${d>=0?'↑ +':'↓ '}${fmt(d,1)}${pt?(q.u==='%'?' pt':' j'):' %'} vs ${mL(mois[i-1])}`}
+function table(){const g=grp(sel('dpo'),'Poste'),rows=Object.entries(g).map(([p,r])=>({p,re:S(r,'Reel_MAD'),bu:S(r,'Budget_MAD')})).sort((a,b)=>b.re-a.re);
+ return'<table><tr><th>Poste</th><th>Réel</th><th>Budget</th><th>Écart</th><th style="width:30%">Consommation</th></tr>'+rows.map(x=>{const pc=P(x.re,x.bu),c=pc<=100?'#16a34a':pc<=105?'#f59e0b':'#dc2626';
+  return`<tr><td>${x.p}</td><td>${fmt(x.re/1e3,0)}</td><td>${fmt(x.bu/1e3,0)}</td><td style="color:${c};font-weight:700">${pc>100?'+':''}${fmt(pc-100,1)} %</td><td><div class="pb"><i style="--w:${Math.min(100,pc)}%;background:${c}"></i></div></td></tr>`}).join('')+'</table>'}
+function render(){
+ document.querySelectorAll('nav [data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p===cur));
+ document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('on',p.id==='pg-'+cur));
+ const p=PG[cur],pg=$('pg-'+cur);ti.textContent=p.t;charts.forEach(c=>c.destroy());charts=[];
+ pg.querySelector('.kp').innerHTML=p.k.map((k,i)=>{const q=K[k],r=sel(q.s),v=q.f(r),s=status(k,v,r),[a,b]=col(k),g=G(k,r),
+  lb=s==='var(--ok)'?'✔ Objectif atteint':s==='var(--wa)'?'● Proche de l’objectif':s==='var(--ko)'?'✖ À améliorer':'◆ Suivi';
+  return`<div class="k" style="--a:${a};--b:${b};animation-delay:${i*60}ms"><h3>${q.t}</h3><div class="v"><span data-v="${v}" data-n="${q.n}">0</span><small>${q.u}</small></div><div class="tr">${trend(k)||'—'}</div><div class="g">${g==null?'Indicateur de suivi':(q.gl||'Objectif')+' '+(q.hi?'≥':'≤')+' '+fmt(g,q.n)+q.u}</div><div class="b">${lb}</div><div class="d">${typeof q.d==='function'?q.d(r):q.d}</div></div>`}).join('');
+ pg.querySelectorAll('[data-v]').forEach(e=>count(e,+e.dataset.v,+e.dataset.n));
+ pg.querySelector('.ch').innerHTML=p.c.map((c,i)=>`<div class="c" style="--a:${c.table?'#38bdf8':(c.s[0][2]||'#38bdf8')};animation-delay:${300+i*120}ms"><h2>${c.t}</h2>${c.table?'<div class="tw">'+table()+'</div>':'<div><canvas></canvas></div>'}</div>`).join('');
+ const cvs=pg.querySelectorAll('canvas');let ci=0;
+ p.c.forEach(c=>{if(c.table)return;drawChart(c,cvs[ci++])});
+}
+render();
+</script></body></html>
