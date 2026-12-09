@@ -2,7 +2,7 @@
 
 Application de pilotage financier et budgétaire conçue pour consolider, transformer et visualiser les données de recettes, dépenses, trésorerie et délais de paiement (exercice 2026, en **MAD**)[cite: 1, 2]. Le projet combine **Excel / Power Query**, **Python** et une interface web interactive basée sur **HTML / Chart.js** afin d'offrir une lecture claire des indicateurs clés et des écarts de gestion[cite: 1].
 
-![Vue globale Recettes et Dépenses](captures/02_vue_globale_recettes_depenses.jpg)
+![Vue globale Recettes et Dépenses](https://github.com/kmlkhatim/financier_kpi/blob/main/captures/Tableau%20de%20bord%20Recettes%20%3A%20De%CC%81penses.png)
 
 ---
 
